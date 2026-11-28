@@ -2,160 +2,168 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#0f0d0b">
-<title>CHERCHE TU TROUVE — la chasse aux objets en photo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0d">
+<title>cherche tu trouve</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-  :root{ --bg:#0f0d0b; --bg2:#1b1814; --line:#332e27; --txt:#f6f2ec; --mut:#9a9186; --acc:#ff5a1f; --acc2:#ffd23f; --ok:#2ee06f; --ko:#ff3b4e; }
+  :root{ --bg:#0d0d0d; --blue:#4242ff; --pink:#ff40da; --violet:#a945ff; --white:#fff; --ink:#000; --mut:#8c8ca6; --line:#d9d9e6; }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+  html,body{height:100%;background:var(--bg);color:var(--white);font-family:'Instrument Sans',system-ui,sans-serif;overflow:hidden;letter-spacing:-.02em}
   body{user-select:none;-webkit-user-select:none;touch-action:manipulation}
-  .big{font-family:'Archivo Black',Impact,sans-serif;line-height:1.02}
-  #app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:18px;position:relative}
-  button{font:inherit;cursor:pointer;border:none;border-radius:16px;padding:16px 26px;font-weight:800;font-size:18px;background:var(--acc);color:#fff}
-  button.ghost{background:transparent;color:var(--txt);border:2px solid var(--line)}
-  button.y{background:var(--acc2);color:#111}
-  button:active{transform:scale(.97)}
-  input,textarea{font:inherit;font-size:20px;padding:14px 18px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);color:var(--txt);text-align:center;width:100%;max-width:340px;outline:none}
-  textarea{text-align:left;font-size:15px;max-width:none;resize:none;height:84px}
-  input:focus,textarea:focus{border-color:var(--acc)}
-  .mut{color:var(--mut)}
-  .logo{font-size:clamp(48px,9vw,140px);color:var(--acc2);transform:rotate(-4deg);text-shadow:6px 6px 0 var(--acc)}
-  .row{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
-  .stars{color:var(--acc2);letter-spacing:.15em}
+  .serif{font-family:'Instrument Serif',Georgia,serif;letter-spacing:0;font-weight:400}
+  #app{position:relative;height:100%;width:100%;overflow:hidden}
+  .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;text-align:center;padding:4vh 4vw}
 
-  /* HÔTE */
-  .host #app{padding:3vh 4vw}
-  .lobby{display:grid;grid-template-columns:auto 1fr;gap:4vw;width:100%;max-width:1500px;align-items:center;text-align:left}
-  .code{font-size:clamp(56px,8vw,140px);color:var(--acc2);letter-spacing:.08em}
-  .qr{background:#fff;padding:14px;border-radius:18px;width:min(28vw,34vh);aspect-ratio:1}
+  /* briques du style */
+  .pill{display:inline-flex;align-items:center;gap:.5em;border-radius:999px;padding:.35em 1em;font-weight:500;white-space:nowrap}
+  .pill.black{background:var(--ink);color:var(--white)}
+  .pill.white{background:var(--white);color:var(--ink)}
+  .pill.pink{background:var(--pink);color:var(--ink)}
+  .pill.violet{background:var(--violet);color:var(--white)}
+  .pill.blue{background:var(--blue);color:var(--white)}
+  .pill.out{border:1.5px solid currentColor;background:transparent}
+  .ico{display:inline-flex;align-items:center;justify-content:center;width:1.6em;height:1.6em;border-radius:50%;border:1.5px solid currentColor;font-size:.8em;flex:none}
+  .ico.fill{background:var(--ink);color:var(--white);border-color:var(--ink)}
+  .panel{border-radius:clamp(18px,2vw,34px);position:relative;overflow:hidden}
+  .grid-lines{background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(12.5% - 1px),var(--line) calc(12.5% - 1px),var(--line) 12.5%)}
+  .deco{position:absolute;pointer-events:none}
+  .burst{animation:spin 40s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
+  .cursor{width:clamp(28px,3vw,54px);filter:drop-shadow(0 0 0 #fff)}
+  .vert{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:500}
+  button{font:inherit;letter-spacing:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  .btn{display:inline-flex;align-items:center;gap:.7em;border-radius:999px;padding:.7em 1.4em;font-weight:600;font-size:clamp(17px,1.4vw,24px);background:var(--pink);color:var(--ink)}
+  .btn.black{background:var(--ink);color:var(--white)} .btn.white{background:var(--white);color:var(--ink)} .btn.out{background:transparent;color:var(--white);border:1.5px solid var(--white)}
+  .btn:active{transform:scale(.97)} .btn[disabled]{opacity:.35}
+  input,textarea{font:inherit;letter-spacing:inherit;font-size:20px;padding:14px 20px;border-radius:999px;border:1.5px solid #fff;background:transparent;color:var(--white);text-align:center;width:100%;max-width:360px;outline:none}
+  textarea{border-radius:18px;text-align:left;font-size:14px;max-width:none;resize:none;height:64px;border-color:#000;color:#000;padding:10px 14px}
+  input:focus{border-color:var(--pink)}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+  @keyframes rise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+  .pop{animation:pop .4s cubic-bezier(.2,1.4,.4,1) both} .rise{animation:rise .45s ease both}
+
+  /* ---------- HÔTE ---------- */
+  .host .h1{font-size:clamp(60px,9vw,170px);font-weight:500;line-height:.92;letter-spacing:-.05em}
+  .host .h2{font-size:clamp(40px,5.6vw,108px);font-weight:500;line-height:.98;letter-spacing:-.045em}
+  .host .h3{font-size:clamp(20px,2vw,36px);font-weight:500}
+  .lobby{position:absolute;inset:3vh 2.5vw;display:grid;grid-template-columns:44fr 56fr;grid-template-rows:1fr auto;gap:2vh 1.6vw}
+  .lobby .title{background:var(--ink);border:1.5px solid #222;padding:3vh 2vw;display:flex;flex-direction:column;justify-content:space-between}
+  .lobby .title .box{border:2px solid #fff;border-radius:clamp(18px,2vw,36px);padding:2vh 1.6vw;align-self:flex-start}
+  .lobby .side{background:var(--blue);display:flex;align-items:center;justify-content:center}
+  .qr{background:#fff;padding:12px;border-radius:22px;width:min(22vw,34vh);aspect-ratio:1;position:relative;z-index:2}
   .qr img{width:100%;height:100%;display:block}
-  .chips{display:flex;flex-wrap:wrap;gap:10px;max-height:24vh;overflow:auto}
-  .chip{padding:9px 15px;border-radius:999px;font-weight:800;font-size:clamp(14px,1.4vw,20px);color:#111;animation:pop .35s ease}
-  .chip.off{opacity:.35}
-  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
-  .seg{display:inline-flex;border:2px solid var(--line);border-radius:14px;overflow:hidden}
-  .seg button{border-radius:0;background:transparent;color:var(--txt);padding:9px 16px;font-size:15px}
-  .seg button.on{background:var(--acc2);color:#111}
-  .hPrompt{font-size:clamp(44px,6.5vw,120px);max-width:88vw}
-  .hSub{font-size:clamp(20px,2.4vw,40px);font-weight:800}
-  .corner{position:absolute;top:2vh;right:2vw;font-weight:800;color:var(--mut);font-size:clamp(14px,1.4vw,22px)}
-  .cornerL{position:absolute;top:2vh;left:2vw;font-weight:800;font-size:clamp(14px,1.4vw,22px);max-width:60vw;text-align:left}
-  .timer{font-size:clamp(90px,16vw,260px);color:var(--acc2)}
-  .timer.hot{color:var(--ko);animation:beat 1s infinite}
-  @keyframes beat{50%{transform:scale(1.08)}}
-  .swatch{width:clamp(140px,18vw,300px);aspect-ratio:1;border-radius:28px;border:6px solid #fff;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-  .who{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:90vw}
-  .who span{padding:6px 12px;border-radius:99px;font-weight:800;font-size:clamp(12px,1.2vw,18px);background:var(--bg2);color:var(--mut);border:2px solid var(--line)}
-  .who span.in{color:#111}
-  .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(150px,15vw,260px),1fr));gap:14px;width:94vw;max-height:72vh;overflow:auto;padding:4px}
-  .ph{position:relative;border-radius:16px;overflow:hidden;background:var(--bg2);border:3px solid var(--line);animation:pop .4s ease both}
+  .players{grid-column:1 / 3;background:var(--white);color:var(--ink);padding:1.6vh 1.4vw;display:flex;gap:1.4vw;align-items:center;min-height:14vh}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;flex:1;max-height:16vh;overflow:auto}
+  .chip{font-size:clamp(14px,1.3vw,22px);animation:pop .35s ease}
+  .chip.off{opacity:.3}
+  .seg{display:inline-flex;gap:4px;border:1.5px solid #000;border-radius:999px;padding:3px}
+  .seg button{border-radius:999px;padding:.25em .85em;font-size:clamp(13px,1vw,17px);font-weight:500;color:#000}
+  .seg button.on{background:#000;color:#fff}
+  .timer{font-size:clamp(120px,20vw,340px);line-height:.85;font-weight:500;letter-spacing:-.06em}
+  .timer.hot{color:var(--pink)}
+  .whoRow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:90vw}
+  .whoRow .pill{font-size:clamp(13px,1.2vw,20px)}
+  .slide{width:min(62vh,46vw);aspect-ratio:1;border-radius:clamp(18px,2vw,34px);overflow:hidden;border:6px solid #fff;animation:pop .4s ease}
+  .slide img{width:100%;height:100%;object-fit:cover;display:block}
+  .photos{display:grid;gap:1.2vw;width:92vw;max-height:70vh;overflow:hidden;justify-content:center}
+  .ph{position:relative;border-radius:clamp(12px,1.4vw,24px);overflow:hidden;background:#000;animation:pop .45s ease both}
   .ph img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-  .ph .cap{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 10px;font-weight:800;font-size:clamp(12px,1.1vw,18px)}
-  .ph .cap b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .ph .tag{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.75);padding:4px 10px;border-radius:99px;font-weight:800;font-size:clamp(12px,1.2vw,20px)}
-  .ph .veto{position:absolute;top:8px;right:8px;background:var(--ko);padding:4px 10px;border-radius:99px;font-weight:800;font-size:clamp(12px,1.2vw,20px)}
-  .ph.rej{opacity:.35;filter:grayscale(1)}
-  .ph.win{border-color:var(--acc2);box-shadow:0 0 0 4px var(--acc2)}
-  .ph .mark{position:absolute;width:12%;aspect-ratio:1;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #000;transform:translate(-50%,-50%)}
-  .ph .pick{display:inline-block;width:1em;height:1em;border-radius:5px;border:2px solid #fff;vertical-align:middle}
-  .board{display:grid;grid-template-columns:1fr 1fr;gap:10px 3vw;width:min(92vw,1400px)}
-  .board.one{grid-template-columns:1fr;width:min(80vw,900px)}
-  .line{display:flex;align-items:center;gap:14px;background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:10px 16px;font-size:clamp(16px,1.7vw,28px);font-weight:800;animation:slide .4s ease both}
-  @keyframes slide{from{transform:translateX(-30px);opacity:0}to{transform:none;opacity:1}}
-  .line .pos{width:2.2em;color:var(--mut)} .line .dot{width:.9em;height:.9em;border-radius:50%;flex:none}
-  .line .nm{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .line .plus{color:var(--ok);font-size:.8em}
-  .podium{display:flex;align-items:flex-end;gap:2vw}
-  .pod{display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:800;font-size:clamp(18px,2vw,34px)}
-  .pod .blk{width:min(18vw,260px);border-radius:16px 16px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:14px;color:#111;font-family:'Archivo Black';font-size:clamp(40px,5vw,90px)}
+  .ph .num{position:absolute;top:8px;left:8px;font-size:clamp(14px,1.4vw,26px)}
+  .ph .bot{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;gap:6px;font-size:clamp(12px,1.15vw,20px)}
+  .ph.top{outline:6px solid var(--pink);outline-offset:-6px}
+  .ph.dim{opacity:.55}
+  .board{display:grid;gap:8px 2vw;width:min(90vw,1400px)}
+  .line{display:flex;align-items:center;gap:14px;border-radius:999px;padding:.45em .5em .45em 1.1em;font-size:clamp(16px,1.6vw,28px);font-weight:500;background:#fff;color:#000;animation:rise .4s ease both}
+  .line .pos{width:1.6em;color:#888} .line .nm{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .line .sc{background:#000;color:#fff;border-radius:999px;padding:.15em .8em}
+  .line .plus{color:var(--blue);font-size:.85em}
+  .podium{display:flex;align-items:flex-end;gap:1.6vw}
+  .pod{display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:500;font-size:clamp(18px,2vw,34px)}
+  .pod .blk{width:min(17vw,250px);border-radius:28px 28px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:14px;color:#000;font-size:clamp(50px,6vw,110px)}
+  .hud{position:absolute;top:3vh;left:2.5vw;right:2.5vw;display:flex;justify-content:space-between;align-items:center;font-size:clamp(14px,1.3vw,22px);z-index:5}
 
-  /* TÉLÉPHONE */
-  .phone #app{padding:18px}
-  .me{position:absolute;top:12px;left:0;right:0;display:flex;justify-content:center;gap:8px;align-items:center;font-weight:800;font-size:15px;color:var(--mut);z-index:2}
-  .me .dot{width:12px;height:12px;border-radius:50%}
-  .full{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:44px 18px 18px;overflow:auto}
-  .snap{width:min(70vw,280px);aspect-ratio:1;border-radius:50%;font-size:64px;background:var(--acc);box-shadow:0 10px 0 #a8330a;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px}
-  .snap small{font-size:16px;font-weight:800}
-  .snap:active{transform:translateY(6px);box-shadow:0 4px 0 #a8330a}
-  .pTimer{font-size:44px;color:var(--acc2)}
-  .preview{position:relative;width:100%;max-width:440px}
-  .preview canvas,.preview img{width:100%;border-radius:18px;display:block}
-  .preview .mark{position:absolute;width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #000;transform:translate(-50%,-50%);pointer-events:none}
-  .cmp{display:flex;gap:10px;align-items:center;font-weight:800}
-  .cmp i{width:54px;height:54px;border-radius:14px;border:3px solid #fff;display:block}
-  .vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:440px}
-  .vgrid div{position:relative;border-radius:12px;overflow:hidden;border:3px solid var(--line)}
+  /* ---------- TÉLÉPHONE ---------- */
+  .phone .scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top) + 54px) 16px calc(env(safe-area-inset-bottom) + 18px);overflow:auto}
+  .phone .mid{justify-content:center;text-align:center}
+  .me{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;font-size:14px;z-index:3}
+  .ptitle{font-size:34px;font-weight:500;line-height:1;letter-spacing:-.04em}
+  .camWrap{position:relative;width:100%;max-width:460px;aspect-ratio:1;border-radius:28px;overflow:hidden;background:#111;flex:none}
+  .camWrap video,.camWrap img{width:100%;height:100%;object-fit:cover;display:block}
+  .camWrap video.mirror{transform:scaleX(-1)}
+  .camWrap .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+  .camWrap .flash.go{animation:fl .35s ease} @keyframes fl{from{opacity:1}to{opacity:0}}
+  .shutRow{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:460px}
+  .shutter{width:84px;height:84px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 5px var(--bg),0 0 0 8px #fff;flex:none}
+  .shutter:active{transform:scale(.92)}
+  .smallC{width:52px;height:52px;border-radius:50%;border:1.5px solid #fff;font-size:22px;display:flex;align-items:center;justify-content:center}
+  .prompt{width:100%;max-width:460px;background:var(--pink);color:#000;border-radius:24px;padding:14px 18px;font-size:22px;font-weight:500;line-height:1.05;text-align:left;display:flex;gap:10px;align-items:center;justify-content:space-between}
+  .steps{display:flex;gap:6px}
+  .steps i{width:26px;height:8px;border-radius:9px;background:#333}
+  .steps i.ok{background:var(--pink)} .steps i.cur{background:#fff}
+  .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:460px}
+  .vgrid div{position:relative;border-radius:20px;overflow:hidden;outline:4px solid transparent;outline-offset:-4px}
   .vgrid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-  .vgrid span{position:absolute;bottom:0;left:0;right:0;font-size:11px;font-weight:800;background:rgba(0,0,0,.65);padding:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .vgrid div.on{border-color:var(--ko)} .vgrid div.on::after{content:'👎';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;background:rgba(255,59,78,.45)}
-  .res{font-size:56px}
+  .vgrid .pill{position:absolute;top:8px;left:8px;font-size:14px}
+  .vgrid div.on{outline-color:var(--pink)}
+  .vgrid div.on::after{content:'♥';position:absolute;right:10px;bottom:4px;font-size:44px;color:var(--pink);text-shadow:0 2px 8px #000}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<input type="file" id="cam" accept="image/*" capture="environment" style="display:none">
+<input type="file" id="fileCam" accept="image/*" capture="environment" style="display:none">
 
 <script>
 /* =========================================================
-   CHERCHE TU TROUVE — chasse aux objets en photo, multi-téléphones
-   Grand écran = hôte (index.html → "Créer")
-   Téléphones  = manettes (index.html?r=CODE)
+   cherche tu trouve — chasse aux objets en photo + votes anonymes
+   Grand écran = hôte (index.html → "créer une partie")
+   Téléphones  = manettes avec appareil photo intégré (index.html?r=CODE)
    ========================================================= */
 const $ = s => document.querySelector(s);
 const app = $('#app');
 const PREFIX = 'cherche-tu-trouve-partie-';
-const MAX_PLAYERS = 30, INTRO_MS = 4500, REVIEW_MS = 16000;
-const COLORS = ['#ffd23f','#ff5a1f','#2ee06f','#3bc9ff','#ff3b4e','#c86bff','#ff6bcb','#7dffd8','#b6ff3b','#ffb3a7','#6b8cff','#ffd28a','#00e0b0','#ff5e8a','#a0e7ff','#e3c4ff','#f7ff8a','#ff9f43','#55efc4','#fd79a8','#74b9ff','#a29bfe','#fab1a0','#81ecec','#dfe6e9','#ffeaa7','#e17055','#00cec9','#badc58','#f8a5c2'];
+const MAX_PLAYERS = 30, INTRO_MS = 4500, VOTE_MS = 25000, SPRINT_VOTE_MS = 18000, SPRINT_N = 5;
+const PCOLORS = ['#ff40da','#4242ff','#a945ff','#ffffff','#ff8af0','#8a8aff','#d6a3ff','#2b2bb8','#c21fa6','#7a2be0'];
 const rnd = n => Math.floor(Math.random()*n);
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]} return a; };
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
-const fmt = ms => (ms/1000).toFixed(1).replace('.',',')+' s';
-const stars = l => '★'.repeat(l)+'☆'.repeat(5-l);
+const ink = hex => { const n=parseInt(hex.slice(1),16); const l=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255)); return l>150?'#000':'#fff'; };
+const uid = () => Math.random().toString(36).slice(2,9);
 
-/* ---------- Consignes, de la plus simple à la plus tordue ---------- */
+/* ---------- formes ---------- */
+function burst(color, n=14, inner=.52){ const p=[]; for(let i=0;i<n*2;i++){ const r=i%2?inner:1, a=i*Math.PI/n; p.push((50+50*r*Math.cos(a)).toFixed(1)+','+(50+50*r*Math.sin(a)).toFixed(1)); } return `<svg viewBox="0 0 100 100" width="100%" height="100%"><polygon points="${p.join(' ')}" fill="${color}"/></svg>`; }
+const CURSOR = `<svg class="cursor" viewBox="0 0 16 24" shape-rendering="crispEdges"><path d="M1 1v18l4-4 3 7 3-1-3-7h6z" fill="#000" stroke="#fff" stroke-width="1.3"/></svg>`;
+const ring = color => `<svg viewBox="0 0 100 100" width="100%" height="100%"><path d="M5 50a45 45 0 0 0 90 0h-32a13 13 0 0 1-26 0z" fill="${color}"/></svg>`;
+
+/* ---------- consignes, de la plus simple à la plus tordue ---------- */
 const PROMPTS = {
-  1:['Un objet rond','Un objet carré','Une chaussure','Un objet plus petit que ton pouce','Quelque chose de transparent','Un objet avec des lettres dessus','Un objet en bois','Un objet en métal','Quelque chose de tout doux','Un objet avec des rayures','Une cuillère','Un objet en forme de triangle'],
-  2:['Un objet qui refroidit','Un objet qui chauffe','Un objet qui fait de la lumière','Un objet qui sent bon','Un objet qui fait du bruit','Un objet qui se mange','Un objet qui a des roues','Un objet avec un bouton','Un objet qui se plie','Un objet qui colle','Un objet qui coupe','Un objet qui se recharge'],
-  3:['Un objet qui commence par la lettre B','Un objet plus vieux que toi','Un objet avec le chiffre 3 dessus','3 objets de la même couleur','Un objet qu\'on utilise le matin','Un objet qui fait penser à l\'été','Un objet avec un trou au milieu','Un objet qui commence par la lettre P','Un objet qui vient d\'un autre pays','Un objet qui a une date écrite dessus','Un objet qui flotte dans l\'eau','Un objet qui a exactement 4 pieds'],
-  4:['Un objet qui ressemble à un visage','Un objet qui n\'a rien à faire là où il est','Deux objets qui vont parfaitement ensemble','L\'objet le plus inutile de la maison','Un objet qui a voyagé','Un objet plus lourd que ta tête','Un objet qui fait peur','Un objet qui commence et finit par la même lettre','Un objet qui pourrait servir de chapeau','Un objet que personne ne regarde jamais','Un objet qui a l\'air triste','Un objet qui pourrait être un instrument de musique'],
-  5:['Un objet à offrir à ton pire ennemi','Un objet qui représente la personne à ta gauche','L\'objet que tu emporterais sur une île déserte','Une photo qui pourrait être une pochette d\'album','Un objet qui raconte un souvenir','Un objet qui a l\'air d\'avoir une vie secrète','Recrée un film célèbre avec des objets','Un objet qui ferait un super méchant de film','Un objet qui ressemble à quelqu\'un ici','Un objet qui mériterait d\'être au musée','Un selfie avec un objet qui te ressemble','Une nature morte digne d\'un tableau'],
+  1:['un objet rond','un objet carré','une chaussure','un objet plus petit que ton pouce','quelque chose de transparent','un objet avec des lettres dessus','un objet en bois','un objet en métal','quelque chose de tout doux','un objet rose','un objet bleu','quelque chose de jaune','un objet avec des rayures','un objet en forme de triangle'],
+  2:['un objet qui refroidit','un objet qui chauffe','un objet qui fait de la lumière','un objet qui sent bon','un objet qui fait du bruit','un objet qui se mange','un objet qui a des roues','un objet qui se plie','un objet qui colle','un objet qui se recharge','quelque chose de violet','deux objets de la même couleur'],
+  3:['un objet qui commence par la lettre b','un objet plus vieux que toi','un objet avec le chiffre 3 dessus','3 objets de la même couleur','un objet qu\'on utilise le matin','un objet qui fait penser à l\'été','un objet avec un trou au milieu','un objet qui vient d\'un autre pays','un objet qui a une date écrite dessus','un objet qui flotte dans l\'eau','un objet qui a exactement 4 pieds'],
+  4:['un objet qui ressemble à un visage','un objet qui n\'a rien à faire là où il est','deux objets qui vont parfaitement ensemble','l\'objet le plus inutile de la maison','un objet qui a voyagé','un objet qui fait peur','un objet qui pourrait servir de chapeau','un objet que personne ne regarde jamais','un objet qui a l\'air triste','un objet qui pourrait être un instrument de musique'],
+  5:['un objet à offrir à ton pire ennemi','un objet qui représente la personne à ta gauche','l\'objet que tu emporterais sur une île déserte','une photo qui pourrait être une pochette d\'album','un objet qui raconte un souvenir','un objet qui a l\'air d\'avoir une vie secrète','recrée un film célèbre avec des objets','un objet qui ferait un super méchant de film','un objet qui mériterait d\'être au musée','un selfie avec un objet qui te ressemble'],
 };
-const HUES = [['ROUGE','#e02020'],['ORANGE','#ff7a00'],['JAUNE','#ffd400'],['VERT','#2fa84f'],['BLEU','#1f5fd1'],['VIOLET','#7b3fb5'],['ROSE','#ff6fa8'],['TURQUOISE','#19c3c0'],['MARRON','#7a4a26'],['BORDEAUX','#7a1030'],['KAKI','#7d7f3a'],['BLEU CIEL','#7cc3f0'],['VERT POMME','#8fd13f'],['SAUMON','#ff8f73']];
+const SPRINT = ['une chaussette','un truc qui brille','une plante','un objet jaune','quelque chose de froid','un livre','ta grimace la plus bizarre','une clé','un objet rouge','quelque chose qui se boit','un coussin','un objet plus grand que toi','une étiquette','un truc moelleux','un objet en plastique'];
 
 function buildPlaylist(n, custom){
   const pools={}; for(let l=1;l<=5;l++) pools[l]=shuffle(PROMPTS[l]);
-  const cust=shuffle(custom); const hues=shuffle(HUES);
-  const list=[];
+  const cust=shuffle(custom), list=[];
   for(let i=0;i<n;i++){
     const level=Math.min(5,1+Math.floor(i*5/n));
-    if(i%3===1){ const [name,hex]=hues.pop()||HUES[rnd(HUES.length)]; list.push({type:'color',name,hex,level,text:`Quelque chose de couleur ${name}`}); continue; }
-    if(level>=2 && cust.length && (rnd(2)||i>n-3)){ list.push({type:'object',level,text:cust.pop()}); continue; }
-    list.push({type:'object',level,text:pools[level].pop()||PROMPTS[level][rnd(PROMPTS[level].length)]});
+    if(level>=2 && cust.length && (rnd(2)||i>=n-2)) list.push({level,text:cust.pop()});
+    else list.push({level,text:pools[level].pop()||PROMPTS[level][rnd(PROMPTS[level].length)]});
   }
   return list;
 }
-const dur = (r,mult) => Math.round((r.type==='color'?45:r.level<=2?45:r.level===3?60:75)*mult);
+const huntDur = (level,mult) => Math.round((level<=2?45:level===3?60:75)*mult);
 
-/* ---------- Couleur : distance perceptuelle (CIE Lab) ---------- */
-function hex2rgb(h){h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
-function rgb2lab([r,g,b]){
-  [r,g,b]=[r,g,b].map(v=>{v/=255;return v>.04045?Math.pow((v+.055)/1.055,2.4):v/12.92});
-  let x=(r*.4124+g*.3576+b*.1805)/.95047, y=(r*.2126+g*.7152+b*.0722), z=(r*.0193+g*.1192+b*.9505)/1.08883;
-  const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116; x=f(x);y=f(y);z=f(z);
-  return[116*y-16,500*(x-y),200*(y-z)];
-}
-function accuracy(rgb,hex){ const a=rgb2lab(rgb),b=rgb2lab(hex2rgb(hex)); const d=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]); return Math.max(0,Math.round(100-d*1.25)); }
-const rgbStr = c => `rgb(${c[0]},${c[1]},${c[2]})`;
-
-/* ---------- Son ---------- */
+/* ---------- son ---------- */
 let actx=null;
-function beep(f=600,d=.12,type='square',vol=.12){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(),g=actx.createGain(); o.type=type;o.frequency.value=f; g.gain.setValueAtTime(vol,actx.currentTime); g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime+d);}catch(e){} }
-const jingle = () => [392,523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle',.15),i*110));
-const shutter = () => { beep(1800,.04,'square',.08); setTimeout(()=>beep(900,.06,'square',.06),40); };
+function beep(f=600,d=.12,type='sine',vol=.14){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(),g=actx.createGain(); o.type=type;o.frequency.value=f; g.gain.setValueAtTime(vol,actx.currentTime); g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime+d);}catch(e){} }
+const jingle = () => [392,523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.2,'triangle',.15),i*110));
+const shutter = () => { beep(2000,.03,'square',.06); setTimeout(()=>beep(1000,.05,'square',.05),35); };
 
 /* =========================================================
    ACCUEIL
@@ -167,12 +175,16 @@ else home();
 
 function home(){
   app.innerHTML = `
-    <div class="logo big">CHERCHE<br>TU TROUVE</div>
-    <div class="mut" style="font-size:18px;max-width:440px">La chasse aux objets en photo. L'écran donne une consigne, le premier à la prendre en photo gagne.</div>
-    <button id="bHost">📺 Créer une partie (grand écran)</button>
-    <div class="row" style="width:100%;max-width:420px">
-      <input id="iCode" maxlength="4" placeholder="CODE" style="flex:1;text-transform:uppercase;letter-spacing:.2em">
-      <button class="ghost" id="bJoin">Rejoindre</button>
+    <div class="deco burst" style="width:70vmin;height:70vmin;right:-18vmin;top:-20vmin">${burst('#a945ff')}</div>
+    <div class="deco" style="width:46vmin;height:46vmin;left:-10vmin;bottom:-14vmin">${ring('#ff40da')}</div>
+    <div class="center">
+      <span class="pill out" style="font-size:16px">jeu de soirée · photo · vote</span>
+      <div style="font-size:clamp(54px,12vw,150px);font-weight:500;line-height:.9;letter-spacing:-.05em">cherche<br>tu trouve</div>
+      <button class="btn" id="bHost">créer une partie <span class="ico">→</span></button>
+      <div style="display:flex;gap:10px;width:100%;max-width:420px">
+        <input id="iCode" maxlength="4" placeholder="code" style="flex:1;text-transform:uppercase;letter-spacing:.2em">
+        <button class="btn white" id="bJoin">rejoindre</button>
+      </div>
     </div>`;
   $('#bHost').onclick = () => { history.replaceState(null,'','?host'); hostInit(); };
   const join = () => { const c=$('#iCode').value.trim().toUpperCase(); if(c.length===4) location.search='?r='+c; };
@@ -184,24 +196,28 @@ function home(){
    ========================================================= */
 function hostInit(){
   document.body.classList.add('host');
-  const H = { peer:null, code:'', players:new Map(), state:'lobby', rounds:9, mult:1, custom:store.get('ctt_custom')||'', list:[], idx:-1, R:null, timers:[], tick:null };
+  const H = { peer:null, code:'', players:new Map(), state:'lobby', rounds:6, mult:1, sprint:true,
+    custom:store.get('ctt_custom')||'', list:[], idx:-1, R:null, timers:[], tick:null };
   const LETTERS='ABCDEFGHJKLMNPQRSTUVWXYZ';
   const newCode = () => Array.from({length:4},()=>LETTERS[rnd(LETTERS.length)]).join('');
-  const send = (p,m) => { try{ if(p.online && p.conn && p.conn.open) p.conn.send(m) }catch(e){} };
+  const send = (p,m) => { try{ if(p&&p.online&&p.conn&&p.conn.open) p.conn.send(m) }catch(e){} };
   const online = () => [...H.players.values()].filter(p=>p.online);
   const byConn = c => [...H.players.values()].find(p=>p.conn===c);
   const later = (fn,ms) => H.timers.push(setTimeout(fn,ms));
   const clearTimers = () => { H.timers.forEach(clearTimeout); H.timers=[]; clearInterval(H.tick); };
-  const head = () => `<div class="corner">Manche ${H.idx+1} / ${H.list.length}</div>`;
+  const totalRounds = () => H.list.length + (H.sprint?1:0);
+  const roundLabel = () => H.R&&H.R.type==='sprint' ? 'sprint final' : `manche ${H.idx+1} / ${totalRounds()}`;
+  const hud = (right='') => `<div class="hud"><span class="pill black out" style="border-color:#fff">${roundLabel()}</span>${right}</div>`;
+  const chip = p => `<span class="pill chip ${p.online?'':'off'}" style="background:${p.color};color:${ink(p.color)}">${esc(p.name)}</span>`;
 
   function open(){
     H.code=newCode();
-    app.innerHTML=`<div class="logo big">CHERCHE<br>TU TROUVE</div><div class="mut">Création de la partie…</div>`;
+    app.innerHTML=`<div class="center"><div class="h2">cherche tu trouve</div><div style="color:var(--mut)">création de la partie…</div></div>`;
     H.peer=new Peer(PREFIX+H.code);
     H.peer.on('open',()=>lobby());
     H.peer.on('error',e=>{
       if(e.type==='unavailable-id'){ H.peer.destroy(); open(); }
-      else if(!H.peer.open) app.innerHTML=`<div class="hSub">Impossible de créer la partie (${esc(e.type)}).</div><button onclick="location.reload()">Réessayer</button>`;
+      else if(!H.peer.open) app.innerHTML=`<div class="center"><div class="h3">impossible de créer la partie (${esc(e.type)})</div><button class="btn" onclick="location.reload()">réessayer</button></div>`;
     });
     H.peer.on('disconnected',()=>{ try{H.peer.reconnect()}catch(e){} });
     H.peer.on('connection',conn=>{
@@ -210,114 +226,174 @@ function hostInit(){
     });
   }
 
+  /* ---------- messages des téléphones ---------- */
   function onData(conn,d){
     if(!d||typeof d!=='object') return;
     if(d.t==='join'){
       let p=d.pid&&H.players.get(d.pid);
       if(!p){
         if(H.players.size>=MAX_PLAYERS){ conn.send({t:'full'}); return; }
-        const pid=d.pid||Math.random().toString(36).slice(2,10);
-        p={pid,name:'',color:COLORS[H.players.size%COLORS.length],score:0,last:0};
-        H.players.set(pid,p); if(H.state==='lobby') beep(880,.08,'triangle');
+        p={pid:d.pid||uid(),name:'',color:PCOLORS[H.players.size%PCOLORS.length],score:0,last:0};
+        H.players.set(p.pid,p); if(H.state==='lobby') beep(880,.08,'triangle');
       }
-      p.conn=conn; p.online=true; p.name=String(d.name||'Joueur').slice(0,14);
+      p.conn=conn; p.online=true; p.name=String(d.name||'joueur').slice(0,14);
       conn.send({t:'welcome',pid:p.pid,name:p.name,color:p.color,score:p.score,state:H.state});
-      if(H.state==='hunt' && H.R && H.R.in.has(p.pid) && !H.R.photos.has(p.pid)) conn.send({t:'go',r:H.idx,round:pub(H.R),left:H.R.end-Date.now()});
+      if(H.state==='hunt' && H.R.in.has(p.pid)) sendHunt(p);
       refresh(); return;
     }
     const p=byConn(conn); if(!p||!H.R||d.r!==H.idx) return;
-    if(d.t==='photo' && H.state==='hunt' && H.R.in.has(p.pid) && !H.R.photos.has(p.pid) && typeof d.img==='string' && d.img.startsWith('data:image/')){
-      const ph={pid:p.pid,img:d.img,thumb:typeof d.thumb==='string'&&d.thumb.startsWith('data:image/')?d.thumb:d.img,ms:Math.max(0,Date.now()-H.R.start),order:H.R.photos.size+1,veto:new Set()};
-      if(H.R.type==='color' && Array.isArray(d.col)){ ph.col=d.col.slice(0,3).map(v=>Math.max(0,Math.min(255,v|0))); ph.pt=Array.isArray(d.pt)?d.pt.slice(0,2).map(Number):null; ph.acc=accuracy(ph.col,H.R.hex); }
-      H.R.photos.set(p.pid,ph); shutter();
-      conn.send({t:'got'});
+    if(d.t==='photo' && H.state==='hunt' && H.R.in.has(p.pid)){
+      const k=d.k|0; if(k<0||k>=H.R.prompts.length) return;
+      const key=p.pid+'|'+k; if(H.R.photos.has(key)) return;
+      if(typeof d.img!=='string'||!d.img.startsWith('data:image/')) return;
+      const thumb=typeof d.thumb==='string'&&d.thumb.startsWith('data:image/')?d.thumb:d.img;
+      H.R.photos.set(key,{id:uid(),pid:p.pid,k,img:d.img,thumb});
+      shutter(); conn.send({t:'got',k});
       huntProgress();
-      if(H.R.photos.size>=H.R.in.size) endHunt();
+      if([...H.R.in].every(pid=>done(pid)>=H.R.prompts.length)) endHunt();
     }
-    if(d.t==='veto' && H.state==='review'){
-      const ph=H.R.photos.get(d.target); if(!ph||d.target===p.pid) return;
-      if(d.on) ph.veto.add(p.pid); else ph.veto.delete(p.pid);
-      const el=document.getElementById('v_'+d.target); if(el){ el.textContent=ph.veto.size?`👎 ${ph.veto.size}`:''; el.style.display=ph.veto.size?'':'none'; }
+    if(d.t==='vote' && H.state==='vote' && d.k===H.R.k && H.R.eligible.has(p.pid)){
+      const ph=H.R.cur.find(x=>x.id===d.id); if(!ph||ph.pid===p.pid) return;
+      H.R.votes.set(p.pid,ph.id);
+      const el=$('#vc'); if(el) el.textContent=`${H.R.votes.size} / ${H.R.eligible.size} ont voté`;
+      if(H.R.votes.size>=H.R.eligible.size) later(reveal,600);
     }
   }
+  const done = pid => H.R.prompts.reduce((n,_,k)=>n+(H.R.photos.has(pid+'|'+k)?1:0),0);
 
+  /* ---------- salon ---------- */
   function lobby(){
-    H.state='lobby'; clearTimers();
+    H.state='lobby'; clearTimers(); H.R=null;
     const url=location.origin+location.pathname+'?r='+H.code;
+    const short=url.replace(/^https?:\/\//,'').replace(/\?r=.*/,'').replace(/\/$/,'');
     app.innerHTML=`
       <div class="lobby">
-        <div class="qr"><img alt="QR code" src="https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=0&data=${encodeURIComponent(url)}"></div>
-        <div style="display:flex;flex-direction:column;gap:2vh;min-width:0">
-          <div class="logo big" style="font-size:clamp(46px,6vw,110px);transform:rotate(-3deg);align-self:flex-start">CHERCHE TU TROUVE</div>
-          <div class="mut" style="font-size:clamp(15px,1.5vw,24px)">Scanne le QR code ou va sur <b style="color:var(--txt)">${esc(url.replace(/^https?:\/\//,'').replace(/\?r=.*/,''))}</b> avec le code</div>
-          <div class="code big">${H.code}</div>
-          <div><b id="nb">0 joueur</b></div>
-          <div class="chips" id="chips"></div>
-          <div class="row" style="justify-content:flex-start">
-            <span class="mut">Manches</span>
-            <div class="seg" id="segR">${[6,9,12,15].map(n=>`<button data-n="${n}" class="${n===H.rounds?'on':''}">${n}</button>`).join('')}</div>
-            <span class="mut">Chrono</span>
-            <div class="seg" id="segT">${[[.7,'Court'],[1,'Normal'],[1.4,'Long']].map(([m,l])=>`<button data-m="${m}" class="${m===H.mult?'on':''}">${l}</button>`).join('')}</div>
+        <div class="panel title">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="pill pink" style="font-size:clamp(14px,1.2vw,20px);padding:.6em 1.2em;flex:1;justify-content:space-between">
+              <span style="display:flex;gap:8px"><span class="ico fill">●</span><span class="ico fill">○</span><span class="ico fill">→</span></span>${CURSOR}</span>
           </div>
-          <textarea id="custom" placeholder="Tes propres consignes (une par ligne, facultatif) — ex : Un objet qui appartient à Léa">${esc(H.custom)}</textarea>
-          <div><button id="go" class="y" disabled style="opacity:.4">▶ Lancer la partie</button></div>
+          <div class="box"><div class="h1">cherche<br>tu trouve</div></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:clamp(14px,1.2vw,20px)">
+            <span class="pill violet">1 · cherche</span><span class="pill blue">2 · photographie</span><span class="pill white">3 · vote</span>
+          </div>
+          <div class="vert deco" style="right:1.2vw;bottom:3vh;color:var(--violet);font-size:clamp(16px,1.6vw,30px)">anonyme jusqu'au bout</div>
+        </div>
+        <div class="panel side">
+          <div class="deco burst" style="width:60%;aspect-ratio:1;right:-12%;top:-22%">${burst('#a945ff')}</div>
+          <div class="deco" style="width:34%;aspect-ratio:1;right:4%;bottom:-17%">${ring('#ff40da')}</div>
+          <div class="deco" style="width:5vw;aspect-ratio:1;border-radius:50%;background:#fff;left:8%;top:12%"></div>
+          <div style="display:flex;align-items:center;gap:3vw;z-index:2">
+            <div class="qr"><img alt="QR code" src="https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=0&data=${encodeURIComponent(url)}"></div>
+            <div style="display:flex;flex-direction:column;gap:2vh;align-items:flex-start">
+              <span class="pill black out" style="border:1.5px solid #000;color:#000;transform:rotate(-8deg);font-size:clamp(14px,1.4vw,24px);background:transparent">scanne pour jouer</span>
+              <span class="pill black" style="transform:rotate(-8deg);font-size:clamp(40px,6vw,110px);padding:.1em .6em;letter-spacing:.06em">${H.code} <span style="color:var(--pink);font-size:.5em">✕</span></span>
+              <span style="font-size:clamp(13px,1.1vw,18px);opacity:.85">${esc(short)}</span>
+            </div>
+          </div>
+        </div>
+        <div class="panel players grid-lines">
+          <div style="display:flex;flex-direction:column;gap:6px;min-width:12vw">
+            <span class="pill black" id="nb" style="font-size:clamp(14px,1.3vw,22px)">0 joueur</span>
+          </div>
+          <div class="chips" id="chips"></div>
+          <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+            <div style="display:flex;gap:8px;align-items:center;font-size:clamp(12px,1vw,16px)">manches
+              <div class="seg" id="segR">${[4,6,8,10].map(n=>`<button data-n="${n}" class="${n===H.rounds?'on':''}">${n}</button>`).join('')}</div></div>
+            <div style="display:flex;gap:8px;align-items:center;font-size:clamp(12px,1vw,16px)">chrono
+              <div class="seg" id="segT">${[[.7,'court'],[1,'normal'],[1.4,'long']].map(([m,l])=>`<button data-m="${m}" class="${m===H.mult?'on':''}">${l}</button>`).join('')}</div>
+              <div class="seg" id="segS"><button class="${H.sprint?'on':''}">sprint final ${H.sprint?'✓':'✕'}</button></div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;width:22vw">
+            <textarea id="custom" placeholder="tes consignes perso (une par ligne)">${esc(H.custom)}</textarea>
+          </div>
+          <button class="btn" id="go" disabled>lancer <span class="ico">→</span></button>
         </div>
       </div>`;
-    $('#segR').onclick=e=>{const n=+e.target.dataset.n; if(n){H.rounds=n; saveCustom(); lobby();}};
-    $('#segT').onclick=e=>{const m=+e.target.dataset.m; if(m){H.mult=m; saveCustom(); lobby();}};
-    $('#custom').oninput=saveCustom;
-    $('#go').onclick=start;
+    $('#segR').onclick=e=>{const n=+e.target.dataset.n; if(n){H.rounds=n; save(); lobby();}};
+    $('#segT').onclick=e=>{const m=+e.target.dataset.m; if(m){H.mult=m; save(); lobby();}};
+    $('#segS').onclick=()=>{H.sprint=!H.sprint; save(); lobby();};
+    $('#custom').oninput=save; $('#go').onclick=start;
     refresh();
   }
-  function saveCustom(){ const t=$('#custom'); if(t){ H.custom=t.value; store.set('ctt_custom',H.custom); } }
-
+  function save(){ const t=$('#custom'); if(t){ H.custom=t.value; store.set('ctt_custom',H.custom); } }
   function refresh(){
     if(H.state==='hunt') return huntProgress();
     const nb=$('#nb'); if(!nb||H.state!=='lobby') return;
-    const n=online().length;
-    nb.textContent=`${n} joueur${n>1?'s':''}`;
-    $('#chips').innerHTML=[...H.players.values()].map(p=>`<span class="chip ${p.online?'':'off'}" style="background:${p.color}">${esc(p.name)}</span>`).join('');
-    const go=$('#go'); go.disabled=n<1; go.style.opacity=n<1?.4:1;
+    const n=online().length; nb.textContent=`${n} joueur${n>1?'s':''}`;
+    $('#chips').innerHTML=[...H.players.values()].map(chip).join('') || `<span style="color:#888">en attente des joueurs…</span>`;
+    $('#go').disabled=n<1;
   }
 
+  /* ---------- déroulé ---------- */
   function start(){
-    beep(1,.01); saveCustom();
+    beep(1,.01); save();
     for(const [k,p] of H.players) if(!p.online) H.players.delete(k);
     for(const p of H.players.values()){ p.score=0; p.last=0; }
     const custom=H.custom.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>s.slice(0,80));
-    H.list=buildPlaylist(H.rounds,custom); H.idx=-1;
+    H.list=buildPlaylist(H.rounds,custom); H.idx=-1; H.sprintDone=false;
     online().forEach(p=>send(p,{t:'start'}));
     nextRound();
   }
 
-  const pub = R => ({type:R.type,text:R.text,level:R.level,name:R.name,hex:R.hex});
-
   function nextRound(){
     clearTimers(); H.idx++;
-    if(H.idx>=H.list.length) return finish();
-    const r=H.list[H.idx];
-    H.R={...r, in:new Set(online().map(p=>p.pid)), photos:new Map(), dur:dur(r,H.mult)};
-    H.state='intro';
-    online().forEach(p=>send(p,{t:'round',r:H.idx,round:pub(H.R)}));
-    app.innerHTML=`${head()}
-      <div class="hSub stars">${r.type==='color'?'🎨 MANCHE COULEUR':'Difficulté '+stars(r.level)}</div>
-      ${r.type==='color'?`<div class="swatch" style="background:${r.hex}"></div>`:''}
-      <div class="hPrompt big">${esc(r.text)}</div>
-      <div class="hSub mut">${r.type==='color'?'La couleur la plus proche gagne':'Le premier à envoyer une photo valide gagne'}</div>`;
-    jingle();
-    later(hunt, INTRO_MS);
+    online().forEach(p=>p.last=0);
+    if(H.idx<H.list.length){
+      const r=H.list[H.idx];
+      H.R={type:'normal',prompts:[r.text],level:r.level,mult:1,dur:huntDur(r.level,H.mult),in:new Set(online().map(p=>p.pid)),photos:new Map()};
+    } else if(H.sprint && !H.sprintDone){
+      H.sprintDone=true;
+      const used=new Set(H.list.map(r=>r.text));
+      H.R={type:'sprint',prompts:shuffle(SPRINT).filter(t=>!used.has(t)).slice(0,SPRINT_N),level:0,mult:2,dur:Math.round(100*H.mult),in:new Set(online().map(p=>p.pid)),photos:new Map()};
+    } else return finish();
+    intro();
+  }
+
+  function intro(){
+    const R=H.R; H.state='intro';
+    online().forEach(p=>{ if(R.in.has(p.pid)) send(p,{t:'intro',r:H.idx,mode:R.type,prompts:R.prompts,level:R.level}); });
+    if(R.type==='sprint'){
+      app.innerHTML=`<div class="panel" style="position:absolute;inset:0;background:var(--pink);border-radius:0">
+        <div class="deco burst" style="width:80vmin;aspect-ratio:1;left:50%;top:50%;margin:-40vmin">${burst('#a945ff',18,.6)}</div></div>
+        ${hud()}
+        <div class="center" style="color:#000">
+          <span class="pill black h3">points ×2</span>
+          <div class="h1" style="color:#000">sprint final</div>
+          <div class="h3" style="max-width:70vw">${SPRINT_N} objets à trouver le plus vite possible.<br>on vote seulement à la fin.</div>
+        </div>`;
+    } else {
+      app.innerHTML=`<div class="panel" style="position:absolute;inset:0;background:var(--blue);border-radius:0">
+        <div class="deco burst" style="width:62vmin;aspect-ratio:1;right:-14vmin;top:-18vmin">${burst('#a945ff')}</div>
+        <div class="deco" style="width:38vmin;aspect-ratio:1;left:-6vmin;bottom:-12vmin">${ring('#ff40da')}</div></div>
+        ${hud(`<span class="pill pink">niveau ${'●'.repeat(R.level)}${'○'.repeat(5-R.level)}</span>`)}
+        <div class="center">
+          <span class="pill black h3">trouve et prends en photo</span>
+          <div class="h1 rise" style="max-width:86vw">${esc(R.prompts[0])}</div>
+        </div>`;
+    }
+    jingle(); later(hunt, INTRO_MS);
+  }
+
+  function sendHunt(p){
+    const R=H.R;
+    send(p,{t:'hunt',r:H.idx,mode:R.type,prompts:R.prompts,left:R.end-Date.now(),done:R.prompts.map((_,k)=>R.photos.has(p.pid+'|'+k))});
   }
 
   function hunt(){
-    const R=H.R; H.state='hunt'; R.start=Date.now(); R.end=R.start+R.dur*1000;
-    online().forEach(p=>{ if(R.in.has(p.pid)) send(p,{t:'go',r:H.idx,round:pub(R),left:R.dur*1000}); });
-    beep(988,.3,'square',.15);
-    app.innerHTML=`${head()}
-      <div class="cornerL">${R.type==='color'?`<span class="pick" style="display:inline-block;width:1em;height:1em;border-radius:6px;background:${R.hex};vertical-align:middle;border:2px solid #fff"></span> `:''}${esc(R.text)}</div>
-      ${R.type==='color'?`<div class="swatch" style="background:${R.hex};width:clamp(90px,10vw,160px)"></div>`:''}
-      <div class="hPrompt big" style="font-size:clamp(34px,4.5vw,80px)">${esc(R.text)}</div>
-      <div class="timer big" id="tm">${R.dur}</div>
-      <div class="who" id="who"></div>`;
+    const R=H.R; H.state='hunt'; R.end=Date.now()+R.dur*1000;
+    online().forEach(p=>{ if(R.in.has(p.pid)) sendHunt(p); });
+    beep(988,.3,'square',.12);
+    const top = R.type==='sprint'
+      ? `<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:90vw">${R.prompts.map((t,i)=>`<span class="pill ${['pink','violet','blue','white','pink'][i%5]} h3">${i+1} · ${esc(t)}</span>`).join('')}</div>`
+      : `<span class="pill pink h2" style="white-space:normal;border-radius:clamp(20px,2.4vw,44px);padding:.25em .6em;max-width:88vw">${esc(R.prompts[0])}</span>`;
+    app.innerHTML=`${hud(`<span class="pill white">${R.type==='sprint'?'points ×2':'votes à la fin'}</span>`)}
+      <div class="deco" style="right:6vw;bottom:8vh;transform:scale(1.6)">${CURSOR}</div>
+      <div class="center">
+        ${top}
+        <div class="timer" id="tm">${R.dur}</div>
+        <div class="whoRow" id="who"></div>
+      </div>`;
     huntProgress();
     let lastS=R.dur;
     H.tick=setInterval(()=>{
@@ -330,77 +406,119 @@ function hostInit(){
 
   function huntProgress(){
     const w=$('#who'); if(!w||!H.R) return;
-    w.innerHTML=[...H.R.in].map(pid=>{const p=H.players.get(pid); if(!p) return ''; const got=H.R.photos.has(pid);
-      return `<span class="${got?'in':''}" style="${got?`background:${p.color};border-color:${p.color}`:''}">${got?'📸 ':''}${esc(p.name)}</span>`}).join('');
+    const n=H.R.prompts.length;
+    w.innerHTML=[...H.R.in].map(pid=>{ const p=H.players.get(pid); if(!p) return ''; const d=done(pid);
+      const full=d>=n;
+      return `<span class="pill ${full?'':'out'}" style="${full?`background:${p.color};color:${ink(p.color)}`:'color:#fff'}">${full?'📸 ':''}${esc(p.name)}${n>1&&!full?` <span style="opacity:.7">${d}/${n}</span>`:''}</span>`; }).join('');
   }
 
   function endHunt(){
     if(H.state!=='hunt') return; clearTimers();
+    online().forEach(p=>send(p,{t:'stop',r:H.idx}));
+    H.R.k=0; showPhase();
+  }
+
+  /* ---------- montrer, puis voter (anonyme) ---------- */
+  function showPhase(){
     const R=H.R;
-    online().forEach(p=>send(p,{t:'stop'}));
-    if(R.type==='object' && R.photos.size>=1 && R.in.size>=2) review(); else results();
-  }
-
-  function review(){
-    H.state='review';
-    const R=H.R, list=[...R.photos.values()].sort((a,b)=>a.ms-b.ms);
-    const thumbs=list.map(ph=>({pid:ph.pid,name:H.players.get(ph.pid)?.name||'?',thumb:ph.thumb}));
-    online().forEach(p=>{ if(R.in.has(p.pid)) send(p,{t:'review',r:H.idx,photos:thumbs.filter(t=>t.pid!==p.pid),text:R.text,ms:REVIEW_MS}); });
-    app.innerHTML=`${head()}
-      <div class="hSub">« ${esc(R.text)} » — <span style="color:var(--acc2)">contestez les photos hors sujet 👎 sur vos téléphones</span></div>
-      <div class="photos">${list.map((ph,i)=>{const p=H.players.get(ph.pid);return `<div class="ph" style="animation-delay:${i*70}ms">
-        <img src="${ph.img}"><span class="tag">${i+1}. ${fmt(ph.ms)}</span><span class="veto" id="v_${ph.pid}" style="display:none"></span>
-        <div class="cap"><b style="color:${p?.color}">${esc(p?.name||'?')}</b></div></div>`}).join('')}</div>
-      <div class="timer big" id="tm" style="font-size:clamp(40px,5vw,90px)">${REVIEW_MS/1000}</div>`;
-    const end=Date.now()+REVIEW_MS;
-    H.tick=setInterval(()=>{ const left=Math.max(0,Math.ceil((end-Date.now())/1000)); const tm=$('#tm'); if(tm) tm.textContent=left; if(left<=0) results(); },250);
-  }
-
-  function results(){
-    if(H.state==='results') return;
-    clearTimers(); H.state='results';
-    const R=H.R, all=[...R.photos.values()];
-    const voters=pid=>[...R.in].filter(x=>x!==pid && H.players.get(x)?.online).length;
-    all.forEach(ph=>{ const v=voters(ph.pid); ph.rejected = R.type==='object' && v>0 && ph.veto.size*2>v; });
-    let ordered;
-    if(R.type==='color'){
-      ordered=all.sort((a,b)=>b.acc-a.acc||a.ms-b.ms);
-      ordered.forEach(ph=>ph.pts=ph.acc*10);
-    } else {
-      const good=all.filter(ph=>!ph.rejected).sort((a,b)=>a.ms-b.ms), n=good.length;
-      good.forEach((ph,i)=>ph.pts= n===1?1000:Math.round(1000-i*(600/(n-1))));
-      ordered=[...good,...all.filter(ph=>ph.rejected)];
-      ordered.forEach(ph=>{ if(ph.rejected) ph.pts=0; });
+    if(R.k>=R.prompts.length) return leaderboard();
+    R.cur=shuffle([...R.photos.values()].filter(ph=>ph.k===R.k)).map((ph,i)=>({...ph,num:i+1}));
+    R.votes=new Map();
+    const text=R.prompts[R.k];
+    const sub = R.type==='sprint' ? `<span class="pill violet">objet ${R.k+1} / ${R.prompts.length}</span>` : '';
+    if(!R.cur.length){
+      H.state='show';
+      app.innerHTML=`${hud(sub)}<div class="center"><span class="pill pink h3">${esc(text)}</span><div class="h1">personne<br>n'a trouvé</div></div>`;
+      later(()=>{ R.k++; showPhase(); },3000); return;
     }
-    [...R.in].forEach(pid=>{ const p=H.players.get(pid); if(!p) return; const ph=R.photos.get(pid); p.last=ph?ph.pts:0; p.score+=p.last; });
+    H.state='show';
+    online().forEach(p=>{ if(R.in.has(p.pid)) send(p,{t:'show',r:H.idx,k:R.k,text}); });
+    const per=Math.max(1400,Math.min(3000,Math.round(14000/R.cur.length)));
+    let i=0;
+    const slide=()=>{
+      if(i>=R.cur.length) return votePhase();
+      const ph=R.cur[i];
+      app.innerHTML=`${hud(sub)}
+        <div class="deco burst" style="width:50vmin;aspect-ratio:1;left:-12vmin;bottom:-14vmin">${burst('#4242ff')}</div>
+        <div class="center" style="flex-direction:row;gap:4vw">
+          <div style="display:flex;flex-direction:column;gap:2vh;align-items:flex-start;max-width:30vw;text-align:left">
+            <span class="pill pink h3" style="white-space:normal">${esc(text)}</span>
+            <div class="h1 serif" style="font-size:clamp(90px,14vw,260px)">n°${ph.num}</div>
+            <span style="color:var(--mut)">${i+1} / ${R.cur.length}</span>
+          </div>
+          <div class="slide"><img src="${ph.img}"></div>
+        </div>`;
+      beep(520+i*40,.08,'triangle',.08);
+      i++; later(slide,per);
+    };
+    slide();
+  }
+
+  function votePhase(){
+    const R=H.R; H.state='vote';
+    R.eligible=new Set();
+    online().forEach(p=>{
+      if(!R.in.has(p.pid)) return;
+      const opts=R.cur.filter(ph=>ph.pid!==p.pid);
+      if(opts.length){ R.eligible.add(p.pid); send(p,{t:'vote',r:H.idx,k:R.k,text:R.prompts[R.k],photos:opts.map(ph=>({id:ph.id,num:ph.num,thumb:ph.thumb})),ms:R.type==='sprint'?SPRINT_VOTE_MS:VOTE_MS}); }
+      else send(p,{t:'wait',text:'les autres votent…'});
+    });
+    if(!R.eligible.size) return reveal();
+    const ms=R.type==='sprint'?SPRINT_VOTE_MS:VOTE_MS, end=Date.now()+ms;
+    const n=R.cur.length, cols=n<=2?n:n<=4?n:n<=6?3:n<=10?5:n<=18?6:8;
+    app.innerHTML=`${hud(`<span class="pill white" id="vc">0 / ${R.eligible.size} ont voté</span>`)}
+      <div class="center" style="gap:2vh">
+        <div style="display:flex;gap:1.4vw;align-items:center"><span class="pill pink h3" style="white-space:normal">${esc(R.prompts[R.k])}</span><span class="h3">votez sur vos téléphones ♥</span></div>
+        <div class="photos" style="grid-template-columns:repeat(${cols},minmax(0,${Math.min(28,80/cols)}vh))">${R.cur.map((ph,i)=>`<div class="ph" style="animation-delay:${i*40}ms"><img src="${ph.thumb}"><span class="pill black num">n°${ph.num}</span></div>`).join('')}</div>
+        <div class="timer" id="tm" style="font-size:clamp(50px,7vw,120px)">${Math.round(ms/1000)}</div>
+      </div>`;
+    H.tick=setInterval(()=>{ const left=Math.max(0,Math.ceil((end-Date.now())/1000)), tm=$('#tm'); if(tm){ tm.textContent=left; tm.classList.toggle('hot',left<=5); } if(left<=0) reveal(); },250);
+  }
+
+  function reveal(){
+    if(H.state==='reveal') return; clearTimers(); H.state='reveal';
+    const R=H.R, count=new Map(R.cur.map(ph=>[ph.id,0]));
+    for(const id of R.votes.values()) count.set(id,(count.get(id)||0)+1);
+    const max=Math.max(0,...count.values()), noVote=!R.eligible||!R.eligible.size;
+    R.cur.forEach(ph=>{ ph.votes=count.get(ph.id)||0; ph.top=max>0&&ph.votes===max;
+      ph.pts = noVote ? 100*R.mult : (ph.votes*100 + (ph.top?300:0))*R.mult;
+      const p=H.players.get(ph.pid); if(p){ p.score+=ph.pts; p.last+=ph.pts; } });
     const ranking=[...H.players.values()].sort((a,b)=>b.score-a.score);
-    [...R.in].forEach(pid=>{ const p=H.players.get(pid); if(!p) return; const ph=R.photos.get(pid);
-      const place=ph&&ph.pts?ordered.filter(x=>x.pts).indexOf(ph)+1:null;
-      send(p,{t:'rend',pts:p.last,place,total:p.score,rank:ranking.indexOf(p)+1,sent:!!ph,rejected:!!ph?.rejected,acc:ph?.acc,type:R.type}); });
-    app.innerHTML=`${head()}
-      <div class="hSub">${R.type==='color'?`<span style="display:inline-block;width:1.1em;height:1.1em;border-radius:8px;background:${R.hex};vertical-align:middle;border:3px solid #fff"></span> ${esc(R.name)} — du plus proche au plus loin`:`« ${esc(R.text)} »`}</div>
-      ${ordered.length?`<div class="photos">${ordered.map((ph,i)=>{const p=H.players.get(ph.pid);return `<div class="ph ${ph.rejected?'rej':''} ${i===0&&ph.pts?'win':''}" style="animation-delay:${i*120}ms">
-        <div style="position:relative"><img src="${ph.img}">${ph.pt?`<span class="mark" style="left:${ph.pt[0]*100}%;top:${ph.pt[1]*100}%;background:${rgbStr(ph.col)}"></span>`:''}</div>
-        <span class="tag">${i===0&&ph.pts?'🏆 ':''}${R.type==='color'?ph.acc+' %':fmt(ph.ms)}</span>
-        ${ph.rejected?`<span class="veto">✗ refusée</span>`:''}
-        <div class="cap"><b style="color:${p?.color}">${esc(p?.name||'?')}</b><span style="color:var(--ok)">${ph.pts?'+'+ph.pts:''}</span></div></div>`}).join('')}</div>`
-      :`<div class="hPrompt big">Personne n'a trouvé 😅</div>`}`;
-    if(ordered.some(x=>x.pts)) jingle();
-    later(leaderboard, Math.min(12000, 6000+ordered.length*400));
+    [...R.in].forEach(pid=>{ const p=H.players.get(pid); if(!p) return; const ph=R.cur.find(x=>x.pid===pid);
+      send(p,{t:'rend',pts:ph?ph.pts:0,votes:ph?ph.votes:0,top:!!ph?.top,none:!ph,total:p.score,rank:ranking.indexOf(p)+1,text:R.prompts[R.k],more:R.k+1<R.prompts.length}); });
+    const sorted=[...R.cur].sort((a,b)=>b.votes-a.votes||a.num-b.num);
+    const n=sorted.length, cols=n<=2?n:n<=4?n:n<=6?3:n<=10?5:n<=18?6:8;
+    app.innerHTML=`<div class="panel" style="position:absolute;inset:0;background:var(--blue);border-radius:0"><div class="deco burst" style="width:46vmin;aspect-ratio:1;right:-10vmin;bottom:-14vmin">${burst('#ff40da')}</div></div>
+      ${hud(R.type==='sprint'?`<span class="pill pink">points ×2</span>`:'')}
+      <div class="center" style="gap:2vh">
+        <span class="pill black h3" style="white-space:normal">${esc(R.prompts[R.k])} — les résultats</span>
+        <div class="photos" style="grid-template-columns:repeat(${cols},minmax(0,${Math.min(30,82/cols)}vh))">${sorted.map((ph,i)=>{ const p=H.players.get(ph.pid);
+          return `<div class="ph ${ph.top?'top':''} ${ph.votes||noVote?'':'dim'}" style="animation-delay:${(n-1-i)*120}ms"><img src="${ph.thumb}">
+            <span class="pill ${ph.top?'pink':'black'} num">${ph.top?'👑 ':''}${noVote?'':`${ph.votes} ♥`}</span>
+            <div class="bot"><span class="pill" style="background:${p?.color||'#fff'};color:${ink(p?.color||'#fff')};overflow:hidden;text-overflow:ellipsis">${esc(p?.name||'?')}</span><span class="pill white">+${ph.pts}</span></div></div>`; }).join('')}</div>
+      </div>`;
+    later(jingle, 120*n);
+    later(()=>{ R.k++; R.k<R.prompts.length ? showPhase() : leaderboard(); }, Math.min(11000,5500+n*300));
   }
 
   function leaderboard(){
-    H.state='board'; clearTimers();
+    clearTimers(); H.state='board';
     const ranking=[...H.players.values()].sort((a,b)=>b.score-a.score), top=ranking.slice(0,20), two=top.length>6;
-    app.innerHTML=`${head()}
-      <div class="hPrompt big" style="font-size:clamp(40px,5vw,80px)">Classement</div>
-      <div class="board ${two?'':'one'}" style="${two?`grid-auto-flow:column;grid-template-rows:repeat(${Math.ceil(top.length/2)},auto)`:''}">
-        ${top.map((p,i)=>`<div class="line" style="animation-delay:${i*50}ms"><span class="pos">${i+1}</span><span class="dot" style="background:${p.color}"></span>
-          <span class="nm">${esc(p.name)}</span><span class="plus">${p.last?'+'+p.last:''}</span><span>${p.score}</span></div>`).join('')}
-      </div>
-      ${ranking.length>20?`<div class="mut">+ ${ranking.length-20} autres joueurs</div>`:''}
-      <div class="mut">${H.idx+1<H.list.length?`Prochaine manche : ${stars(H.list[H.idx+1].level)}`:'Dernière manche terminée !'} · Espace pour passer</div>`;
-    later(nextRound, 7000);
+    const last = H.R.type==='sprint' || (H.idx+1>=H.list.length && !H.sprint);
+    const next = H.idx+1<H.list.length ? `prochaine : niveau ${'●'.repeat(H.list[H.idx+1].level)}` : H.sprint&&!H.sprintDone ? 'prochaine : le sprint final ⚡' : 'et le gagnant est…';
+    app.innerHTML=`<div class="panel grid-lines" style="position:absolute;inset:0;background:#fff;border-radius:0"></div>
+      ${hud(`<span class="pill black">${next}</span>`)}
+      <div class="center" style="color:#000">
+        <div class="h2" style="color:#000">classement</div>
+        <div class="board" style="${two?`grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(${Math.ceil(top.length/2)},auto)`:'grid-template-columns:1fr;width:min(80vw,900px)'}">
+          ${top.map((p,i)=>`<div class="line" style="animation-delay:${i*50}ms;border:1.5px solid #000"><span class="pos">${i+1}</span>
+            <span class="ico" style="background:${p.color};border-color:#000"></span><span class="nm">${esc(p.name)}</span>
+            <span class="plus">${p.last?'+'+p.last:''}</span><span class="sc">${p.score}</span></div>`).join('')}
+        </div>
+        ${ranking.length>20?`<div style="color:#666">+ ${ranking.length-20} autres</div>`:''}
+        <div style="color:#888">espace pour passer</div>
+      </div>`;
+    later(last?finish:nextRound, 7000);
   }
 
   function finish(){
@@ -408,55 +526,95 @@ function hostInit(){
     const ranking=[...H.players.values()].sort((a,b)=>b.score-a.score);
     ranking.forEach((p,i)=>send(p,{t:'end',rank:i+1,of:ranking.length,total:p.score}));
     const [a,b,c]=ranking;
-    const pod=(p,h,n)=>p?`<div class="pod"><span style="font-size:1.4em">${n===1?'👑':''}</span><span>${esc(p.name)}</span><span class="mut">${p.score} pts</span><div class="blk" style="height:${h};background:${p.color}">${n}</div></div>`:'';
-    app.innerHTML=`<div class="hPrompt big" style="color:var(--acc2)">Le roi de la chasse !</div>
-      <div class="podium">${pod(b,'22vh',2)}${pod(a,'32vh',1)}${pod(c,'15vh',3)}</div>
-      <div class="row"><button id="again" class="y">🔁 Rejouer</button><button class="ghost" id="toLobby">Retour au salon</button></div>`;
+    const pod=(p,h,n,col)=>p?`<div class="pod rise"><span>${n===1?'👑':''}</span><span class="pill white">${esc(p.name)}</span><span style="color:var(--mut)">${p.score} pts</span><div class="blk serif" style="height:${h};background:${col}">${n}</div></div>`:'';
+    app.innerHTML=`<div class="deco burst" style="width:80vmin;aspect-ratio:1;left:50%;top:-30vmin;margin-left:-40vmin;opacity:.9">${burst('#a945ff',16,.55)}</div>
+      <div class="center">
+        <div class="h1">le roi de la chasse</div>
+        <div class="podium">${pod(b,'22vh',2,'#4242ff')}${pod(a,'32vh',1,'#ff40da')}${pod(c,'15vh',3,'#ffffff')}</div>
+        <div style="display:flex;gap:12px"><button class="btn" id="again">rejouer <span class="ico">↺</span></button><button class="btn out" id="toLobby">retour au salon</button></div>
+      </div>`;
     jingle(); setTimeout(jingle,600);
     $('#again').onclick=start;
     $('#toLobby').onclick=()=>{ online().forEach(p=>send(p,{t:'lobby'})); lobby(); };
   }
 
   document.addEventListener('keydown',e=>{
-    if(e.code!=='Space'||e.target.tagName==='TEXTAREA') return; e.preventDefault();
+    if(e.code!=='Space'||e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT') return; e.preventDefault();
     if(H.state==='intro'){ clearTimers(); hunt(); }
     else if(H.state==='hunt') endHunt();
-    else if(H.state==='review') results();
-    else if(H.state==='results') leaderboard();
-    else if(H.state==='board') nextRound();
+    else if(H.state==='show'){ clearTimers(); H.R.cur&&H.R.cur.length ? votePhase() : (H.R.k++, showPhase()); }
+    else if(H.state==='vote') reveal();
+    else if(H.state==='reveal'){ clearTimers(); H.R.k++; H.R.k<H.R.prompts.length ? showPhase() : leaderboard(); }
+    else if(H.state==='board'){ clearTimers(); (H.R.type==='sprint'||(H.idx+1>=H.list.length&&!H.sprint)) ? finish() : nextRound(); }
   });
 
   open();
 }
 
 /* =========================================================
-   TÉLÉPHONE (manette + appareil photo)
+   TÉLÉPHONE (manette + appareil photo intégré)
    ========================================================= */
+const Cam = {
+  stream:null, facing:'environment', ok:null,
+  async init(){
+    if(this.stream && this.stream.active) return true;
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ this.ok=false; return false; }
+    try{ this.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:this.facing},width:{ideal:1280},height:{ideal:1280}},audio:false}); this.ok=true; }
+    catch(e){ this.ok=false; }
+    return this.ok;
+  },
+  async attach(v){
+    if(!v||!await this.init()) return false;
+    v.srcObject=this.stream; v.muted=true; v.playsInline=true; v.setAttribute('playsinline','');
+    v.classList.toggle('mirror',this.facing==='user');
+    try{ await v.play() }catch(e){}
+    return true;
+  },
+  async flip(v){ if(this.stream) this.stream.getTracks().forEach(t=>t.stop()); this.stream=null; this.facing=this.facing==='user'?'environment':'user'; return this.attach(v); },
+  square(src,w,h,mirror){
+    const s=Math.min(w,h), c=document.createElement('canvas'); c.width=c.height=720;
+    const x=c.getContext('2d'); if(mirror){ x.translate(720,0); x.scale(-1,1); }
+    x.drawImage(src,(w-s)/2,(h-s)/2,s,s,0,0,720,720);
+    const t=document.createElement('canvas'); t.width=t.height=260; t.getContext('2d').drawImage(c,0,0,260,260);
+    return {full:c.toDataURL('image/jpeg',.72),thumb:t.toDataURL('image/jpeg',.62)};
+  },
+  snap(v){ if(!v||!v.videoWidth) return null; return this.square(v,v.videoWidth,v.videoHeight,this.facing==='user'); },
+};
+
 function phoneInit(code){
   document.body.classList.add('phone');
-  const P={code,peer:null,conn:null,pid:store.get('ctt_pid'),name:store.get('ctt_name')||'',color:'#888',score:0,r:-1,round:null,goAt:0,end:0,tick:null,photo:null,sent:false,veto:new Set()};
-  const cam=$('#cam');
-  const bar=()=>`<div class="me"><span class="dot" style="background:${P.color}"></span>${esc(P.name)} · ${P.score} pts</div>`;
+  const P={code,peer:null,conn:null,pid:store.get('ctt_pid'),name:store.get('ctt_name')||'',color:'#fff',score:0,
+    r:-1,mode:'normal',prompts:[],k:0,doneK:[],end:0,tick:null,photo:null,busy:false};
+  const fileCam=$('#fileCam');
+  const bar=()=>`<div class="me"><span class="pill" style="background:${P.color};color:${ink(P.color)}">${esc(P.name)}</span><span class="pill out">${P.score} pts</span></div>`;
   const show=html=>{ app.innerHTML=bar()+html; };
-  const wait=(t1,t2='')=>show(`<div class="full"><div class="big" style="font-size:32px">${t1}</div><div class="mut">${t2}</div></div>`);
+  const msg=(t1,t2='',deco=true)=>show(`${deco?`<div class="deco burst" style="width:120vw;aspect-ratio:1;left:-10vw;bottom:-70vw;opacity:.9">${burst('#4242ff')}</div>`:''}
+    <div class="scr mid"><div class="ptitle" style="position:relative">${t1}</div><div style="color:var(--mut);position:relative">${t2}</div></div>`);
   const send=m=>{ try{ P.conn&&P.conn.open&&P.conn.send(m) }catch(e){} };
   const stopTick=()=>clearInterval(P.tick);
+  const leftS=()=>Math.max(0,Math.ceil((P.end-Date.now())/1000));
+  function startTick(){ stopTick(); P.tick=setInterval(()=>{ const el=$('#pt'); if(el){ const s=leftS(); el.textContent=s+' s'; el.style.background=s<=10?'var(--pink)':''; el.style.color=s<=10?'#000':''; } },250); }
   let wake=null; const keepAwake=async()=>{ try{ wake=await navigator.wakeLock.request('screen') }catch(e){} };
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') keepAwake(); });
 
   function joinScreen(err){
     app.innerHTML=`
-      <div class="logo big" style="font-size:52px">CHERCHE<br>TU TROUVE</div>
-      <div class="mut">Partie <b style="color:var(--acc2);letter-spacing:.15em">${esc(code)}</b></div>
-      ${err?`<div style="color:var(--ko);font-weight:800">${err}</div>`:''}
-      <input id="iName" maxlength="14" placeholder="Ton pseudo" value="${esc(P.name)}">
-      <button id="bGo" style="width:100%;max-width:340px">C'est parti !</button>`;
-    const go=()=>{ const n=$('#iName').value.trim(); if(!n) return $('#iName').focus(); P.name=n; store.set('ctt_name',n); keepAwake(); connect(); };
+      <div class="deco burst" style="width:110vw;aspect-ratio:1;right:-50vw;top:-40vw">${burst('#a945ff')}</div>
+      <div class="deco" style="width:70vw;aspect-ratio:1;left:-20vw;bottom:-30vw">${ring('#ff40da')}</div>
+      <div class="scr mid">
+        <span class="pill out" style="position:relative">partie <b style="letter-spacing:.15em">${esc(code)}</b></span>
+        <div class="ptitle" style="font-size:56px;position:relative">cherche<br>tu trouve</div>
+        ${err?`<div class="pill pink" style="white-space:normal">${err}</div>`:''}
+        <input id="iName" maxlength="14" placeholder="ton pseudo" value="${esc(P.name)}" style="position:relative;background:var(--bg)">
+        <button class="btn" id="bGo" style="position:relative">c'est parti <span class="ico">→</span></button>
+        <div style="color:var(--mut);font-size:13px;position:relative;max-width:300px">le jeu va demander l'accès à ta caméra pour prendre les photos directement ici</div>
+      </div>`;
+    const go=async()=>{ const n=$('#iName').value.trim(); if(!n) return $('#iName').focus(); P.name=n; store.set('ctt_name',n); keepAwake(); Cam.init(); connect(); };
     $('#bGo').onclick=go; $('#iName').onkeydown=e=>{ if(e.key==='Enter') go(); };
   }
 
   function connect(){
-    app.innerHTML=`<div class="mut">Connexion…</div>`;
+    msg('connexion…','',false);
     if(P.peer) try{P.peer.destroy()}catch(e){}
     P.peer=new Peer();
     P.peer.on('open',()=>{
@@ -465,120 +623,131 @@ function phoneInit(code){
       P.conn.on('data',onData);
       P.conn.on('close',lost);
     });
-    P.peer.on('error',e=>{ if(e.type==='peer-unavailable') joinScreen('Partie introuvable. Vérifie le code sur le grand écran.'); else lost(); });
+    P.peer.on('error',e=>{ if(e.type==='peer-unavailable') joinScreen('partie introuvable, vérifie le code'); else lost(); });
   }
-  function lost(){ stopTick(); app.innerHTML=`<div style="font-size:64px">📡</div><div class="big" style="font-size:30px">Connexion perdue</div><button id="bRe">Se reconnecter</button>`; $('#bRe').onclick=connect; }
+  function lost(){ stopTick(); show(`<div class="scr mid"><div class="ptitle">connexion perdue</div><button class="btn" id="bRe">se reconnecter <span class="ico">↺</span></button></div>`); $('#bRe').onclick=connect; }
 
   function onData(d){
-    if(d.t==='full') return app.innerHTML=`<div class="big" style="font-size:30px">La partie est pleine 😬</div>`;
+    if(d.t==='full') return msg('la partie est pleine 😬');
     if(d.t==='welcome'){ P.pid=d.pid; store.set('ctt_pid',d.pid); P.color=d.color; P.score=d.score; P.name=d.name;
-      wait(d.state==='lobby'||d.state==='end'?'Tu es dans la partie ✅':'Tu rejoins la prochaine manche','Regarde le grand écran'); }
-    if(d.t==='start'){ P.score=0; wait('Préparez-vous…','La chasse commence !'); }
-    if(d.t==='lobby') wait('Retour au salon','Attends la prochaine partie');
-    if(d.t==='round'){ stopTick(); P.r=d.r; P.round=d.round; P.sent=false; P.photo=null;
-      const R=d.round;
-      show(`<div class="full"><div class="stars" style="font-weight:800">${R.type==='color'?'🎨 MANCHE COULEUR':'Difficulté '+stars(R.level)}</div>
-        ${R.type==='color'?`<div style="width:120px;height:120px;border-radius:24px;background:${R.hex};border:4px solid #fff"></div>`:''}
-        <div class="big" style="font-size:34px">${esc(R.text)}</div><div class="mut">Prépare-toi…</div></div>`); }
-    if(d.t==='go'){ P.r=d.r; P.round=d.round; P.end=Date.now()+d.left; if(!P.sent) huntScreen(); }
-    if(d.t==='got'){ P.sent=true; stopTick(); wait('📸 Photo envoyée !','Regarde le grand écran'); if(navigator.vibrate) navigator.vibrate(40); }
-    if(d.t==='stop'){ stopTick(); if(!P.sent) wait('⏰ Temps écoulé !','Trop tard pour cette manche'); }
-    if(d.t==='review') reviewScreen(d);
+      msg(d.state==='lobby'||d.state==='end'?'tu es dans<br>la partie ✓':'tu rejoins la<br>prochaine manche','regarde le grand écran'); }
+    if(d.t==='start'){ P.score=0; msg('préparez-vous…','la chasse commence'); }
+    if(d.t==='lobby') msg('retour au salon','attends la prochaine partie');
+    if(d.t==='intro'){ stopTick(); P.r=d.r; P.mode=d.mode; P.prompts=d.prompts;
+      if(d.mode==='sprint') show(`<div class="deco burst" style="width:130vw;aspect-ratio:1;left:-15vw;top:20vh">${burst('#ff40da',18,.6)}</div>
+        <div class="scr mid"><span class="pill black" style="position:relative">points ×2</span><div class="ptitle" style="font-size:52px;position:relative">sprint<br>final</div><div style="position:relative;font-weight:500">${d.prompts.length} objets, le plus vite possible.<br>chaque photo part directement.</div></div>`);
+      else show(`<div class="deco burst" style="width:110vw;aspect-ratio:1;right:-40vw;top:-30vw">${burst('#a945ff')}</div>
+        <div class="scr mid"><span class="pill pink" style="position:relative">niveau ${'●'.repeat(d.level)}${'○'.repeat(5-d.level)}</span><div class="ptitle" style="position:relative;font-size:40px">${esc(d.prompts[0])}</div><div style="color:var(--mut);position:relative">prépare ta caméra…</div></div>`);
+      Cam.init();
+    }
+    if(d.t==='hunt'){ P.r=d.r; P.mode=d.mode; P.prompts=d.prompts; P.end=Date.now()+d.left; P.doneK=d.done; P.photo=null; P.busy=false;
+      P.k=P.doneK.findIndex(x=>!x); if(P.k<0) return allSent(); camScreen(); }
+    if(d.t==='got'){ if(P.mode==='normal'){ P.doneK[0]=true; allSent(); } }
+    if(d.t==='stop'){ stopTick(); if(P.doneK.some(x=>!x)) msg('⏰ temps écoulé','place aux votes'); }
+    if(d.t==='show') msg('regarde le<br>grand écran 👀',`« ${esc(d.text)} »`);
+    if(d.t==='wait') msg(esc(d.text),'ta photo est dans le lot 🤫');
+    if(d.t==='vote') voteScreen(d);
     if(d.t==='rend'){ stopTick(); P.score=d.total; roundEnd(d); }
     if(d.t==='end'){ stopTick(); P.score=d.total;
-      show(`<div class="full"><div style="font-size:80px">${d.rank===1?'👑':d.rank<=3?'🏅':'📸'}</div>
-        <div class="big" style="font-size:64px;color:var(--acc2)">${d.rank}<sup style="font-size:.4em">${d.rank===1?'er':'e'}</sup></div>
-        <div class="mut">sur ${d.of} joueurs · ${d.total} pts</div></div>`); }
+      show(`<div class="deco burst" style="width:120vw;aspect-ratio:1;left:-10vw;top:-40vw">${burst(d.rank===1?'#ff40da':'#4242ff')}</div>
+        <div class="scr mid"><div style="font-size:70px;position:relative">${d.rank===1?'👑':d.rank<=3?'🏅':'📸'}</div>
+        <div class="serif" style="font-size:110px;line-height:.9;position:relative">${d.rank}<sup style="font-size:.4em">${d.rank===1?'er':'e'}</sup></div>
+        <div style="color:var(--mut);position:relative">sur ${d.of} joueurs · ${d.total} pts</div></div>`); }
   }
 
-  function timerHtml(){ return `<div class="pTimer big" id="pt">${Math.max(0,Math.ceil((P.end-Date.now())/1000))}</div>`; }
-  function startTick(){ stopTick(); P.tick=setInterval(()=>{ const el=$('#pt'); if(el){ const s=Math.max(0,Math.ceil((P.end-Date.now())/1000)); el.textContent=s; el.style.color=s<=10?'var(--ko)':''; } },250); }
-
-  function huntScreen(){
-    const R=P.round;
-    show(`<div class="full">
-      ${timerHtml()}
-      ${R.type==='color'?`<div style="width:90px;height:90px;border-radius:20px;background:${R.hex};border:4px solid #fff"></div>`:''}
-      <div class="big" style="font-size:28px">${esc(R.text)}</div>
-      <button class="snap" id="bSnap">📷<small>Prendre la photo</small></button>
-    </div>`);
-    startTick();
-    $('#bSnap').onclick=()=>{ cam.value=''; cam.click(); };
+  function allSent(){
+    stopTick();
+    msg(P.mode==='sprint'?'tout est envoyé ⚡':'photo envoyée ✓', P.mode==='sprint'?'attends les autres':'elle reste anonyme jusqu\'au vote');
   }
 
-  cam.onchange=async()=>{
-    const f=cam.files&&cam.files[0]; if(!f||P.sent||Date.now()>P.end) return;
-    wait('Préparation…');
-    try{
-      const img=await loadImg(f);
-      const full=resize(img,720), thumb=resize(img,240);
-      P.photo={full:full.toDataURL('image/jpeg',.72), thumb:thumb.toDataURL('image/jpeg',.6), canvas:full, col:null, pt:null};
-      previewScreen();
-    }catch(e){ wait('Photo illisible 😕'); setTimeout(huntScreen,1200); }
-  };
-  function loadImg(file){ return new Promise((res,rej)=>{ const u=URL.createObjectURL(file); const i=new Image(); i.onload=()=>{res(i)}; i.onerror=rej; i.src=u; }); }
-  function resize(img,max){ const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)); const c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*s); c.height=Math.round(img.naturalHeight*s); c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c; }
-
-  function previewScreen(){
-    const R=P.round, isColor=R.type==='color';
-    show(`<div class="full">
-      ${timerHtml()}
-      ${isColor?`<div style="font-weight:800">Touche l'objet sur la photo pour choisir sa couleur 👇</div>`:''}
-      <div class="preview" id="pv"><img src="${P.photo.full}" id="pimg"></div>
-      ${isColor?`<div class="cmp"><span class="mut">Cible</span><i style="background:${R.hex}"></i><span class="mut">Ta couleur</span><i id="mine" style="background:transparent;border-style:dashed"></i></div>`:''}
-      <div class="row" style="width:100%;max-width:440px">
-        <button class="ghost" id="bRe" style="flex:1">↺ Reprendre</button>
-        <button class="y" id="bSend" style="flex:2;${isColor?'opacity:.4':''}">Envoyer 🚀</button>
+  /* ---------- écran appareil photo ---------- */
+  async function camScreen(){
+    const multi=P.prompts.length>1;
+    show(`<div class="scr">
+      <div class="prompt"><span>${multi?`<span style="font-size:14px;opacity:.7">objet ${P.k+1} / ${P.prompts.length}</span><br>`:''}${esc(P.prompts[P.k])}</span><span class="pill black" id="pt" style="font-size:16px">${leftS()} s</span></div>
+      ${multi?`<div class="steps">${P.prompts.map((_,i)=>`<i class="${P.doneK[i]?'ok':i===P.k?'cur':''}"></i>`).join('')}</div>`:''}
+      <div class="camWrap" id="cw"><video id="vid" autoplay muted playsinline></video><div class="flash" id="fl"></div></div>
+      <div class="shutRow" id="sr">
+        <button class="smallC" id="bFlip" aria-label="changer de caméra">⟲</button>
+        <button class="shutter" id="bShot" aria-label="prendre la photo"></button>
+        ${multi?`<button class="smallC" id="bSkip" aria-label="passer" style="font-size:14px">passer</button>`:'<span style="width:52px"></span>'}
       </div></div>`);
     startTick();
-    $('#bRe').onclick=()=>{ cam.value=''; cam.click(); };
-    if(isColor){
-      $('#pimg').addEventListener('pointerdown',e=>{
-        const r=e.target.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
-        const c=P.photo.canvas, cx=Math.round(x*c.width), cy=Math.round(y*c.height), k=6;
-        const data=c.getContext('2d').getImageData(Math.max(0,cx-k),Math.max(0,cy-k),k*2+1,k*2+1).data;
-        let s=[0,0,0],n=0; for(let i=0;i<data.length;i+=4){s[0]+=data[i];s[1]+=data[i+1];s[2]+=data[i+2];n++;}
-        P.photo.col=s.map(v=>Math.round(v/n)); P.photo.pt=[x,y];
-        const old=$('#pv .mark'); if(old) old.remove();
-        $('#pv').insertAdjacentHTML('beforeend',`<span class="mark" style="left:${x*100}%;top:${y*100}%;background:${rgbStr(P.photo.col)}"></span>`);
-        const m=$('#mine'); m.style.background=rgbStr(P.photo.col); m.style.borderStyle='solid';
-        $('#bSend').style.opacity=1;
-      });
+    const v=$('#vid');
+    const ok=await Cam.attach(v);
+    if(!ok){
+      $('#cw').innerHTML=`<div class="scr mid" style="position:absolute;inset:0;padding:20px"><div>caméra indisponible<br><span style="color:var(--mut);font-size:14px">autorise l'accès dans les réglages, ou utilise l'appareil photo du téléphone</span></div></div>`;
+      $('#bShot').onclick=()=>{ fileCam.value=''; fileCam.click(); };
+    } else {
+      $('#bShot').onclick=()=>{ const ph=Cam.snap(v); if(!ph) return; const f=$('#fl'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); if(navigator.vibrate) navigator.vibrate(25); took(ph); };
     }
-    $('#bSend').onclick=()=>{
-      if(isColor && !P.photo.col) return;
-      $('#bSend').textContent='Envoi…'; $('#bSend').disabled=true;
-      send({t:'photo',r:P.r,img:P.photo.full,thumb:P.photo.thumb,col:P.photo.col,pt:P.photo.pt});
-    };
+    $('#bFlip').onclick=()=>Cam.flip(v);
+    const sk=$('#bSkip'); if(sk) sk.onclick=()=>nextSprint(true);
   }
 
-  function reviewScreen(d){
-    P.veto=new Set(); const end=Date.now()+d.ms; P.end=end;
-    if(!d.photos.length) return wait('Les autres jugent ta photo…','👀');
-    show(`<div class="full" style="justify-content:flex-start">
-      ${timerHtml()}
-      <div style="font-weight:800">Touche les photos qui ne collent PAS à « ${esc(d.text)} » 👎</div>
-      <div class="vgrid" id="vg">${d.photos.map(p=>`<div data-pid="${esc(p.pid)}"><img src="${p.thumb}"><span>${esc(p.name)}</span></div>`).join('')}</div>
-      <div class="mut">Si la majorité conteste, la photo ne rapporte rien.</div></div>`);
+  fileCam.onchange=()=>{
+    const f=fileCam.files&&fileCam.files[0]; if(!f||Date.now()>P.end) return;
+    const u=URL.createObjectURL(f), img=new Image();
+    img.onload=()=>took(Cam.square(img,img.naturalWidth,img.naturalHeight,false));
+    img.src=u;
+  };
+
+  function took(ph){
+    if(Date.now()>P.end) return;
+    if(P.mode==='sprint'){
+      send({t:'photo',r:P.r,k:P.k,img:ph.full,thumb:ph.thumb});
+      P.doneK[P.k]=true; nextSprint(false);
+    } else { P.photo=ph; preview(); }
+  }
+
+  function nextSprint(skip){
+    const n=P.prompts.length;
+    let k=P.k; for(let i=1;i<=n;i++){ const j=(P.k+i)%n; if(!P.doneK[j]){ k=j; break; } }
+    if(P.doneK.every(Boolean)) return allSent();
+    if(skip && k===P.k) return;
+    P.k=k; camScreen();
+  }
+
+  function preview(){
+    show(`<div class="scr">
+      <div class="prompt"><span>${esc(P.prompts[0])}</span><span class="pill black" id="pt" style="font-size:16px">${leftS()} s</span></div>
+      <div class="camWrap"><img src="${P.photo.full}"></div>
+      <div style="display:flex;gap:10px;width:100%;max-width:460px">
+        <button class="btn out" id="bRe" style="flex:1;justify-content:center">reprendre</button>
+        <button class="btn" id="bSend" style="flex:1.4;justify-content:center">envoyer <span class="ico">→</span></button>
+      </div>
+      <div style="color:var(--mut);font-size:13px">personne ne saura que c'est la tienne avant les résultats</div></div>`);
+    startTick();
+    $('#bRe').onclick=()=>{ P.photo=null; camScreen(); };
+    $('#bSend').onclick=()=>{ if(P.busy) return; P.busy=true; $('#bSend').innerHTML='envoi…'; send({t:'photo',r:P.r,k:0,img:P.photo.full,thumb:P.photo.thumb}); };
+  }
+
+  /* ---------- vote ---------- */
+  function voteScreen(d){
+    stopTick(); P.end=Date.now()+d.ms; let pick=null;
+    show(`<div class="scr">
+      <div class="prompt" style="background:var(--blue);color:#fff"><span><span style="font-size:14px;opacity:.75">vote pour la meilleure</span><br>${esc(d.text)}</span><span class="pill black" id="pt" style="font-size:16px">${leftS()} s</span></div>
+      <div class="vgrid" id="vg">${d.photos.map(p=>`<div data-id="${p.id}"><img src="${p.thumb}"><span class="pill black">n°${p.num}</span></div>`).join('')}</div>
+      <div style="color:var(--mut);font-size:13px" id="vs">touche une photo · tu peux changer d'avis · ta photo n'apparaît pas</div></div>`);
     startTick();
     $('#vg').addEventListener('click',e=>{
-      const el=e.target.closest('[data-pid]'); if(!el) return;
-      const pid=el.dataset.pid, on=!P.veto.has(pid);
-      on?P.veto.add(pid):P.veto.delete(pid); el.classList.toggle('on',on);
-      send({t:'veto',r:P.r,target:pid,on});
+      const el=e.target.closest('[data-id]'); if(!el) return;
+      pick=el.dataset.id; document.querySelectorAll('#vg > div').forEach(x=>x.classList.toggle('on',x===el));
+      if(navigator.vibrate) navigator.vibrate(15);
+      send({t:'vote',r:P.r,k:d.k,id:pick});
+      $('#vs').textContent='vote enregistré ♥ tu peux encore changer';
     });
   }
 
   function roundEnd(d){
-    const line = !d.sent ? 'Pas de photo cette fois' : d.rejected ? 'Photo refusée par les joueurs 🙈'
-      : d.type==='color' ? `Couleur juste à ${d.acc} %${d.place===1?' — la plus proche ! 🎯':''}`
-      : d.place ? `${d.place}${d.place===1?'er':'e'} à trouver ${d.place===1?'⚡':''}` : '';
-    show(`<div class="full">
-      <div class="big" style="font-size:72px;color:${d.pts?'var(--ok)':'var(--mut)'}">+${d.pts}</div>
-      <div style="font-weight:800;font-size:20px">${line}</div>
-      <div style="background:var(--bg2);border:2px solid var(--line);border-radius:22px;padding:20px;width:100%;max-width:340px">
-        <div class="mut">Classement général</div><div class="big" style="font-size:44px">${d.rank}<sup style="font-size:.4em">${d.rank===1?'er':'e'}</sup></div><div class="mut">${d.total} pts</div></div>
-    </div>`);
+    const line = d.none ? 'pas de photo cette fois' : d.top ? 'la plus votée 👑' : d.votes ? `${d.votes} vote${d.votes>1?'s':''} ♥` : 'aucun vote… 🥲';
+    show(`<div class="deco burst" style="width:120vw;aspect-ratio:1;left:-10vw;bottom:-60vw">${burst(d.top?'#ff40da':'#4242ff')}</div>
+      <div class="scr mid">
+        <span class="pill out" style="position:relative;white-space:normal">${esc(d.text)}</span>
+        <div class="serif" style="font-size:110px;line-height:.9;position:relative;color:${d.pts?'#fff':'var(--mut)'}">+${d.pts}</div>
+        <div class="pill ${d.top?'pink':'white'}" style="position:relative;font-size:18px">${line}</div>
+        <div style="position:relative;color:var(--mut)">${d.more?'résultat suivant sur le grand écran…':`classement : <b style="color:#fff">${d.rank}${d.rank===1?'er':'e'}</b> · ${d.total} pts`}</div>
+      </div>`);
   }
 
   if(P.name&&P.pid){ keepAwake(); connect(); } else joinScreen();
